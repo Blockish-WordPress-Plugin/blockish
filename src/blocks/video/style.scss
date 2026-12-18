@@ -50,6 +50,13 @@
 		cursor: pointer;
 	}
 
+	// YouTube thumbnails carry thin baked-in letterbox bars even at
+	// maxres (1280x720). Scale the background slightly past the box so
+	// background-position:center crops the bars instead of showing them.
+	.blockish-video-overlay.is-youtube-thumbnail {
+		background-size: 106% 106%;
+	}
+
 	.blockish-video-overlay.is-hidden {
 		display: none;
 	}

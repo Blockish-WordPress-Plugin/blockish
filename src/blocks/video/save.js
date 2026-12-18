@@ -3,9 +3,10 @@ import {
 	getVideoEmbedUrl,
 	isAnyVideoSuggestion,
 	getPosterUrl,
+	getOverlayImageUrl,
 } from './utils';
 
-export default function Save( { attributes } ) {
+export default function Save( { attributes, legacyOverlay = false } ) {
 	const blockProps = useBlockProps.save( {
 		className: 'blockish-video-wrapper',
 	} );
@@ -42,7 +43,9 @@ export default function Save( { attributes } ) {
 	// A self-hosted source can't use loading="lazy", so the URL is held in a
 	// data attribute and view.js swaps it in once the player nears the viewport.
 	const lazySelfHosted = isSelfHosted && !! attributes?.lazyLoad;
-	const overlayImageUrl = attributes?.overlayImage?.url;
+	const overlayImageUrl = legacyOverlay
+		? attributes?.overlayImage?.url
+		: getOverlayImageUrl( attributes );
 	const posterUrl = getPosterUrl( attributes );
 	const shouldShowOverlay =
 		!! attributes?.showOverlay &&
@@ -57,7 +60,11 @@ export default function Save( { attributes } ) {
 		return (
 			<button
 				type="button"
-				className="blockish-video-overlay"
+				className={ `blockish-video-overlay${
+					! legacyOverlay && overlayImageUrl?.includes( 'i.ytimg.com' )
+						? ' is-youtube-thumbnail'
+						: ''
+				}` }
 				style={ { backgroundImage: `url(${ overlayImageUrl })` } }
 				aria-label="Play video"
 				data-blockish-video-overlay="true"
