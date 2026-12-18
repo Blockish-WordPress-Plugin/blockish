@@ -3,11 +3,18 @@ import Save from './save';
 
 const { posterImage, ...legacyAttributes } = metadata.attributes;
 
-/**
- * @deprecated string `poster` — migrated to media object `posterImage`.
- */
+// Save markup before the embed facade: YouTube/Vimeo iframes always
+// rendered a real src, even with an overlay or Lazy Load on.
+const LegacySave = ( props ) => Save( { ...props, legacyEmbed: true } );
+
 const deprecated = [
 	{
+		attributes: metadata.attributes,
+		supports: metadata.supports,
+		save: LegacySave,
+	},
+	{
+		// @deprecated string `poster` — migrated to media object `posterImage`.
 		attributes: {
 			...legacyAttributes,
 			poster: {
@@ -32,7 +39,7 @@ const deprecated = [
 				},
 			};
 		},
-		save: Save,
+		save: LegacySave,
 	},
 ];
 
