@@ -5,7 +5,7 @@ import {
 	getPosterUrl,
 } from './utils';
 
-export default function Save( { attributes } ) {
+export default function Save( { attributes, legacyEmbed = false } ) {
 	const blockProps = useBlockProps.save( {
 		className: 'blockish-video-wrapper',
 	} );
@@ -48,6 +48,16 @@ export default function Save( { attributes } ) {
 		!! attributes?.showOverlay &&
 		!! overlayImageUrl &&
 		! attributes?.autoplay;
+	// Facade: with an overlay (click to play) or Lazy Load on, the embed
+	// player must not load on page load. Hold the URL in a data attribute
+	// and let view.js set src on overlay click, or near the viewport for
+	// lazy embeds without an overlay. Autoplay embeds load immediately.
+	const deferEmbed =
+		! legacyEmbed &&
+		! isSelfHosted &&
+		! attributes?.autoplay &&
+		( shouldShowOverlay || !! attributes?.lazyLoad );
+	const lazyEmbed = deferEmbed && ! shouldShowOverlay;
 
 	function renderOverlay() {
 		if ( ! shouldShowOverlay ) {
@@ -112,7 +122,13 @@ export default function Save( { attributes } ) {
 					: embedUrl && (
 							<iframe
 								className="blockish-video blockish-video-iframe"
-								src={ embedUrl }
+								src={ deferEmbed ? undefined : embedUrl }
+								data-blockish-video-embed-src={
+									deferEmbed ? embedUrl : undefined
+								}
+								data-blockish-video-lazy={
+									lazyEmbed ? 'true' : undefined
+								}
 								title="Embedded video"
 								allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
 								allowFullScreen
