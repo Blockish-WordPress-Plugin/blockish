@@ -17,6 +17,59 @@ class Enqueue {
         add_action('enqueue_block_editor_assets', array($this, 'enqueue_block_editor_assets'));
         add_action('enqueue_block_assets', array($this, 'enqueue_block_assets'));
         add_filter('block_type_metadata', array($this, 'enqueue_global_assets'), 10);
+        add_filter('wp_theme_json_data_theme', array($this, 'font_display_swap'));
+        add_filter('wp_theme_json_data_user', array($this, 'font_display_swap'));
+        add_filter('wp_theme_json_data_default', array($this, 'font_display_swap'));
+        add_filter('style_loader_src', array($this, 'google_fonts_display_swap'), 20);
+    }
+
+    /**
+     * Default every theme.json @font-face to font-display: swap.
+     *
+     * WordPress prints font-display: fallback when a fontFace declares no
+     * fontDisplay (WP_Font_Face default), which hides text briefly and
+     * fails the PageSpeed font-display audit. Only fills in faces that
+     * declare no fontDisplay of their own.
+     *
+     * @param \WP_Theme_JSON_Data $theme_json Theme JSON data object.
+     * @return \WP_Theme_JSON_Data
+     */
+    public function font_display_swap($theme_json) {
+        $data = $theme_json->get_data();
+        if (!empty($data['settings']['typography']['fontFamilies']) && is_array($data['settings']['typography']['fontFamilies'])) {
+            // fontFamilies is keyed by origin (default/theme/custom), each
+            // holding a list of families with their fontFace variations.
+            foreach ($data['settings']['typography']['fontFamilies'] as $origin => $families) {
+                if (!is_array($families)) {
+                    continue;
+                }
+                foreach ($families as $i => $family) {
+                    if (empty($family['fontFace']) || !is_array($family['fontFace'])) {
+                        continue;
+                    }
+                    foreach ($family['fontFace'] as $j => $face) {
+                        if (empty($face['fontDisplay'])) {
+                            $data['settings']['typography']['fontFamilies'][$origin][$i]['fontFace'][$j]['fontDisplay'] = 'swap';
+                        }
+                    }
+                }
+            }
+            $theme_json->update_with($data);
+        }
+        return $theme_json;
+    }
+
+    /**
+     * Ask Google Fonts for display=swap when a stylesheet URL omits it.
+     *
+     * @param string $src Stylesheet URL.
+     * @return string
+     */
+    public function google_fonts_display_swap($src) {
+        if (is_string($src) && false !== strpos($src, 'fonts.googleapis.com') && false === strpos($src, 'display=')) {
+            $src .= (false === strpos($src, '?') ? '?' : '&') . 'display=swap';
+        }
+        return $src;
     }
 
     /**
