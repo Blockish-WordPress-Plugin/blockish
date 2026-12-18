@@ -6,7 +6,16 @@ const { posterImage, ...legacyAttributes } = metadata.attributes;
 /**
  * @deprecated string `poster` — migrated to media object `posterImage`.
  */
+// Save markup before the overlay poster fix: overlay only rendered with a
+// chosen image, used exactly as stored (ytimg thumbnails kept baked-in bars).
+const LegacySave = ( props ) => Save( { ...props, legacyOverlay: true } );
+
 const deprecated = [
+	{
+		attributes: metadata.attributes,
+		supports: metadata.supports,
+		save: LegacySave,
+	},
 	{
 		attributes: {
 			...legacyAttributes,
@@ -32,7 +41,7 @@ const deprecated = [
 				},
 			};
 		},
-		save: Save,
+		save: LegacySave,
 	},
 ];
 
