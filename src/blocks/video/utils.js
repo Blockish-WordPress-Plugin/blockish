@@ -67,6 +67,31 @@ const getPosterMediaValue = ( attributes ) => {
 	return null;
 };
 
+/**
+ * YouTube's hqdefault/sddefault thumbnails are 4:3 images with black
+ * letterbox bars baked in; maxresdefault is a clean 16:9 frame. Upgrade
+ * any ytimg thumbnail URL, and when the overlay is on without a chosen
+ * image, fall back to the video's own maxres thumbnail as the poster so
+ * the facade never shows baked-in bars or an empty overlay.
+ */
+const getOverlayImageUrl = ( attributes ) => {
+	const chosen = attributes?.overlayImage?.url;
+	if ( chosen ) {
+		return chosen.replace(
+			/(i\.ytimg\.com\/vi\/[^/]+\/)\w+\.jpg/,
+			'$1maxresdefault.jpg'
+		);
+	}
+	const sourceType = attributes?.sourceType?.value || 'youtube';
+	if ( sourceType === 'youtube' && attributes?.youtubeUrl ) {
+		const id = extractVideoId( attributes.youtubeUrl, 'youtube' );
+		if ( id ) {
+			return `https://i.ytimg.com/vi/${ id }/maxresdefault.jpg`;
+		}
+	}
+	return undefined;
+};
+
 const escapeAttribute = ( value = '' ) => {
 	return String( value )
 		.replaceAll( '&', '&amp;' )
@@ -196,4 +221,5 @@ export {
 	getVideoEmbedUrl,
 	getPosterUrl,
 	getPosterMediaValue,
+	getOverlayImageUrl,
 };
