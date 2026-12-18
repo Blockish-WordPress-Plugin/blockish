@@ -11,7 +11,7 @@ import './editor.scss';
 import Inspector from './inspector';
 import EmbededVideo from './embed-video';
 import CustomVideoPlayer from './custom-video-player';
-import { getPosterUrl } from './utils';
+import { getPosterUrl, getOverlayImageUrl } from './utils';
 
 export default function Edit( {
 	attributes,
@@ -77,9 +77,10 @@ export default function Edit( {
 		attributes?.posterImage?.url,
 	] );
 
+	const overlayImageUrl = getOverlayImageUrl( attributes );
 	const shouldShowOverlay =
 		!! attributes?.showOverlay &&
-		!! attributes?.overlayImage?.url &&
+		!! overlayImageUrl &&
 		! attributes?.autoplay &&
 		! overlayDismissed;
 
@@ -102,9 +103,13 @@ export default function Edit( {
 		return (
 			<button
 				type="button"
-				className="blockish-video-overlay"
+				className={ `blockish-video-overlay${
+					overlayImageUrl?.includes( 'i.ytimg.com' )
+						? ' is-youtube-thumbnail'
+						: ''
+				}` }
 				style={ {
-					backgroundImage: `url(${ attributes.overlayImage.url })`,
+					backgroundImage: `url(${ overlayImageUrl })`,
 				} }
 				onClick={ handleOverlayClick }
 				aria-label={ __( 'Play video', 'blockish' ) }
